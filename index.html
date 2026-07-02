@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI創薬 ― 入口の革命と出口の壁｜具体例・時系列・限界</title>
+<style>
+  :root{
+    --paper:#EBEEF2;
+    --paper-2:#E1E6EC;
+    --ink:#101E36;
+    --ink-2:#33435E;
+    --ink-soft:#5C6B84;
+    --line:#C4CCD6;
+    --ai:#0E9FB0;        /* 計算・インシリコ（クール） */
+    --ai-deep:#0A6E7C;
+    --bio:#D9782E;       /* 実験・臨床・限界（ウォーム） */
+    --bio-deep:#A6531A;
+    --panel:#0E1A30;     /* ダーク図版 */
+    --panel-2:#16243F;
+    --ok:#2F9E6E;
+    --warn:#C9503B;
+    --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Courier New",monospace;
+    --jp:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",YuGothic,"Noto Sans JP",Meiryo,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--jp);line-height:1.75;
+    -webkit-font-smoothing:antialiased;letter-spacing:.01em;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--ai-deep);font-weight:700}
+  h2{font-size:clamp(24px,4.2vw,36px);line-height:1.2;margin:0 0 8px;
+    letter-spacing:.01em;font-weight:800}
+  h3{font-size:19px;margin:26px 0 10px;font-weight:800;color:var(--ink)}
+  p{margin:10px 0}
+  a{color:var(--ai-deep)}
+  section{padding:64px 0;border-bottom:1px solid var(--line)}
+  .lead{font-size:17px;color:var(--ink-2);max-width:60ch}
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    background:
+      radial-gradient(120% 90% at 82% -10%, rgba(14,159,176,.20), transparent 55%),
+      radial-gradient(90% 80% at -5% 110%, rgba(217,120,46,.16), transparent 55%),
+      linear-gradient(180deg,#0C1730 0%, #101E36 70%);
+    color:#EAF0F6;padding:74px 0 0;border-bottom:none;position:relative;overflow:hidden;
+  }
+  header.hero .eyebrow{color:#5FD6E2}
+  header.hero h1{
+    font-size:clamp(32px,6.6vw,64px);line-height:1.04;margin:14px 0 8px;
+    font-weight:800;letter-spacing:.005em;
+  }
+  .hero h1 .blue{color:#54D2E0}
+  .hero h1 .amber{color:#F0A45E}
+  .hero .sub{font-size:clamp(16px,2.2vw,20px);color:#B9C6D8;max-width:56ch}
+  .hero-meta{font-family:var(--mono);font-size:12px;color:#8FA1B8;
+    margin-top:22px;letter-spacing:.08em}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:30px;align-items:center;
+    padding-bottom:44px}
+  @media(max-width:820px){.hero-grid{grid-template-columns:1fr;gap:8px}}
+
+  /* funnel signature */
+  .funnel{width:100%;height:auto;display:block}
+  .funnel text{font-family:var(--jp)}
+
+  /* ---------- 3行まとめ ---------- */
+  .tl3{background:var(--panel);color:#E7EEF5;border-bottom:none}
+  .tl3 .row{display:grid;grid-template-columns:auto 1fr;gap:18px;
+    padding:18px 0;border-top:1px solid rgba(255,255,255,.09)}
+  .tl3 .row:first-of-type{border-top:none}
+  .tl3 .n{font-family:var(--mono);font-size:26px;font-weight:700;color:#5FD6E2;line-height:1}
+  .tl3 .row:nth-child(3) .n{color:#F0A45E}
+  .tl3 .row:nth-child(4) .n{color:#F0A45E}
+  .tl3 p{margin:0;font-size:16px;color:#DDE6F0}
+  .tl3 b{color:#fff}
+
+  /* ---------- timeline ---------- */
+  .ty{position:relative;margin-top:26px;padding-left:26px}
+  .ty::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;
+    background:linear-gradient(var(--ai),var(--bio))}
+  .tItem{position:relative;padding:0 0 22px 18px}
+  .tItem::before{content:"";position:absolute;left:-26px;top:5px;width:12px;height:12px;
+    border-radius:50%;background:var(--paper);border:3px solid var(--ai)}
+  .tItem.b::before{border-color:var(--bio)}
+  .tDate{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--ai-deep)}
+  .tItem.b .tDate{color:var(--bio-deep)}
+  .tHead{font-weight:800;margin:1px 0 2px}
+  .tBody{font-size:15px;color:var(--ink-2);margin:0}
+  .tTag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+    padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle;
+    background:rgba(14,159,176,.14);color:var(--ai-deep)}
+  .tTag.lim{background:rgba(217,120,46,.16);color:var(--bio-deep)}
+
+  /* ---------- diagram panels ---------- */
+  .panel{background:var(--panel);border-radius:16px;padding:8px;margin-top:22px}
+  .panel svg{width:100%;height:auto;display:block}
+  .cap{font-family:var(--mono);font-size:12px;color:var(--ink-soft);
+    margin-top:10px;letter-spacing:.04em}
+
+  /* ---------- steps ---------- */
+  .steps{counter-reset:s;margin-top:20px}
+  .step{display:grid;grid-template-columns:auto 1fr;gap:16px;padding:16px;
+    background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+  .step .k{counter-increment:s;font-family:var(--mono);font-weight:700;font-size:15px;
+    width:38px;height:38px;display:grid;place-items:center;border-radius:9px;
+    background:var(--ai);color:#fff}
+  .step.h .k{background:var(--bio)}
+  .step .t{font-weight:800}
+  .step .d{font-size:14.5px;color:var(--ink-2);margin:3px 0 0}
+  .step .k::before{content:counter(s,decimal-leading-zero)}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);margin:14px 0}
+  .legend i{width:12px;height:12px;border-radius:3px;display:inline-block;
+    vertical-align:-1px;margin-right:6px}
+
+  /* ---------- example cards ---------- */
+  .ex{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+  @media(max-width:760px){.ex{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;
+    border-top:4px solid var(--ai)}
+  .card.lim{border-top-color:var(--bio)}
+  .card .badge{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ai-deep)}
+  .card.lim .badge{color:var(--bio-deep)}
+  .card h4{margin:6px 0 6px;font-size:17px}
+  .card p{font-size:14px;color:var(--ink-2);margin:6px 0}
+  .card .win{color:var(--ok);font-weight:700;font-size:13px}
+  .card .risk{color:var(--warn);font-weight:700;font-size:13px}
+
+  /* ---------- tables ---------- */
+  .tblwrap{overflow-x:auto;margin-top:18px;border:1px solid var(--line);border-radius:12px}
+  table{border-collapse:collapse;width:100%;min-width:560px;background:#fff;font-size:14px}
+  caption{caption-side:top;text-align:left;font-family:var(--mono);font-size:12px;
+    letter-spacing:.08em;color:var(--ink-soft);padding:12px 14px 0}
+  th,td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  thead th{background:var(--ink);color:#EAF0F6;font-weight:700;position:sticky;top:0;
+    font-size:13px;letter-spacing:.02em}
+  tbody tr:nth-child(even){background:var(--paper-2)}
+  td .yes{color:var(--ai-deep);font-weight:700}
+  td .no{color:var(--bio-deep);font-weight:700}
+  .pill{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 8px;
+    border-radius:20px;background:rgba(14,159,176,.12);color:var(--ai-deep);font-weight:700}
+  .pill.b{background:rgba(217,120,46,.14);color:var(--bio-deep)}
+
+  /* ---------- summary bullets ---------- */
+  .sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:20px}
+  @media(max-width:760px){.sumgrid{grid-template-columns:1fr}}
+  .sumcol{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .sumcol.ai{border-left:4px solid var(--ai)}
+  .sumcol.lim{border-left:4px solid var(--bio)}
+  .sumcol h4{margin:0 0 10px;font-size:16px}
+  .sumcol ul{margin:0;padding-left:20px}
+  .sumcol li{margin:7px 0;font-size:14.5px;color:var(--ink-2)}
+
+  /* ---------- chatbot ---------- */
+  .bot{background:var(--panel);color:#E7EEF5;border-bottom:none}
+  .botbox{background:var(--panel-2);border:1px solid rgba(255,255,255,.1);border-radius:16px;
+    max-width:760px;margin:22px auto 0;overflow:hidden}
+  .botlog{padding:18px;height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+  .msg{max-width:82%;padding:11px 14px;border-radius:14px;font-size:14.5px;line-height:1.65}
+  .msg.u{align-self:flex-end;background:var(--ai);color:#fff;border-bottom-right-radius:4px}
+  .msg.a{align-self:flex-start;background:#0C1730;color:#DDE6F0;border:1px solid rgba(255,255,255,.08);
+    border-bottom-left-radius:4px}
+  .msg.a b{color:#5FD6E2}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 12px}
+  .chip{font-family:var(--mono);font-size:12px;padding:6px 11px;border-radius:20px;cursor:pointer;
+    background:rgba(95,214,226,.12);color:#9FE3EC;border:1px solid rgba(95,214,226,.25)}
+  .chip:hover{background:rgba(95,214,226,.22)}
+  .botin{display:flex;gap:8px;padding:14px 18px;border-top:1px solid rgba(255,255,255,.1)}
+  .botin input{flex:1;background:#0C1730;border:1px solid rgba(255,255,255,.14);border-radius:10px;
+    color:#EAF0F6;padding:11px 13px;font-family:var(--jp);font-size:15px}
+  .botin input:focus{outline:2px solid var(--ai);outline-offset:1px}
+  .botin button{background:var(--ai);color:#fff;border:none;border-radius:10px;padding:0 18px;
+    font-weight:800;cursor:pointer;font-family:var(--jp)}
+  .botin button:hover{background:var(--ai-deep)}
+  .botnote{font-family:var(--mono);font-size:11px;color:#8FA1B8;text-align:center;padding:0 18px 14px}
+
+  /* nav + misc */
+  nav.toc{position:sticky;top:0;z-index:40;background:rgba(16,30,54,.92);
+    backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.08)}
+  nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding:10px 22px}
+  nav.toc a{font-family:var(--mono);font-size:12px;color:#AFC0D5;text-decoration:none;
+    white-space:nowrap;padding:6px 11px;border-radius:8px;letter-spacing:.04em}
+  nav.toc a:hover{background:rgba(255,255,255,.08);color:#fff}
+  footer{background:var(--ink);color:#9FB0C6;font-family:var(--mono);font-size:12px;
+    padding:30px 0;text-align:center;letter-spacing:.04em}
+  .kbd{font-family:var(--mono);font-size:.92em;background:var(--paper-2);
+    border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+  :focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">AI Drug Discovery ／ 2007–2026</span>
+      <h1><span class="blue">入口</span>は変わった。<br><span class="amber">出口</span>は、まだ人間の仕事。</h1>
+      <p class="sub">AI創薬は「候補を探す」工程を数年から数ヶ月へ縮めた。だが「ヒトで効くか・安全か・作れるか・規制を通るか」は、いまもAIだけでは解けない。具体例・時系列・限界を一枚に。</p>
+      <p class="hero-meta">SCROLL ↓ ／ 時系列・原理図・比較表・チャットボット搭載</p>
+    </div>
+    <div>
+      <!-- SIGNATURE: creation pipeline funnel -->
+      <svg class="funnel" viewBox="0 0 360 300" role="img" aria-label="創薬パイプラインの絞り込み図">
+        <defs>
+          <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0E9FB0"/><stop offset="1" stop-color="#D9782E"/>
+          </linearGradient>
+        </defs>
+        <polygon points="20,20 340,20 250,280 110,280" fill="url(#fg)" opacity="0.16"/>
+        <!-- stage bands -->
+        <g font-family="ui-monospace,monospace" font-size="11" fill="#EAF0F6">
+          <line x1="30" y1="66" x2="330" y2="66" stroke="rgba(255,255,255,.18)"/>
+          <line x1="46" y1="120" x2="314" y2="120" stroke="rgba(255,255,255,.18)"/>
+          <line x1="70" y1="180" x2="290" y2="180" stroke="rgba(255,255,255,.18)"/>
+          <line x1="92" y1="234" x2="268" y2="234" stroke="rgba(255,255,255,.18)"/>
+          <text x="180" y="45" text-anchor="middle" fill="#7FE1EC" font-weight="700">標的探索・分子設計</text>
+          <text x="180" y="98" text-anchor="middle" fill="#9FE3EC">スクリーニング・最適化</text>
+          <text x="180" y="154" text-anchor="middle" fill="#EAD9C6">前臨床（動物）</text>
+          <text x="180" y="212" text-anchor="middle" fill="#F0C79E">臨床試験 P1–P3</text>
+          <text x="180" y="264" text-anchor="middle" fill="#F0A45E" font-weight="700">製造・規制・承認</text>
+        </g>
+        <!-- side labels -->
+        <text x="12" y="24" font-family="ui-monospace,monospace" font-size="10" fill="#54D2E0" transform="rotate(-90 12 24)" text-anchor="end">AIが強い</text>
+        <text x="348" y="278" font-family="ui-monospace,monospace" font-size="10" fill="#F0A45E" transform="rotate(-90 348 278)">人間が強い</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#three">3行まとめ</a>
+    <a href="#time">時系列</a>
+    <a href="#how">原理・手順</a>
+    <a href="#ex">具体例3選</a>
+    <a href="#tables">比較表</a>
+    <a href="#summary">要約</a>
+    <a href="#sources">出典リンク</a>
+    <a href="#chat">チャットで質問</a>
+  </div>
+</nav>
+
+<!-- ============ 3行まとめ ============ -->
+<section class="tl3" id="three">
+  <div class="wrap">
+    <span class="eyebrow" style="color:#5FD6E2">3-LINE SUMMARY</span>
+    <h2 style="color:#fff">まず、これだけ</h2>
+    <div class="row"><div class="n">1</div>
+      <p>AIは<b>「標的探索・タンパク質構造予測・分子設計」</b>という創薬の入口を劇的に高速化した。数年かかった作業が数ヶ月になり、AlphaFoldは構造解析を一変させた。</p></div>
+    <div class="row"><div class="n">2</div>
+      <p>しかし<b>「ヒトで効くか・安全か・作れるか・規制を通るか」</b>という出口はAIだけでは解けない。臨床の第2相通過率は<b>約40%</b>と従来薬とほぼ同じで、成功率が劇的に上がった証拠はまだない。</p></div>
+    <div class="row"><div class="n">3</div>
+      <p>2025年、生成AI設計薬<b>レントセルチブ</b>が世界初の臨床概念実証（Nature Medicine）に到達。ただし完全AI設計薬の承認は<b>2027–2028年</b>見込みで、AI創薬はまだ「魔法」ではない。</p></div>
+  </div>
+</section>
+
+<!-- ============ 時系列 ============ -->
+<section id="time">
+  <div class="wrap">
+    <span class="eyebrow">TIMELINE</span>
+    <h2>時系列で見るAI創薬</h2>
+    <p class="lead">青＝AIの前進、琥珀＝限界が露呈した出来事。入口の躍進と、出口での揺り戻しが交互に並ぶ。</p>
+    <div class="ty">
+      <div class="tItem"><div class="tDate">2007–2012</div>
+        <div class="tHead">黎明期：機械学習とバーチャルスクリーニング<span class="tTag">入口</span></div>
+        <p class="tBody">QSAR（構造活性相関）や統計モデルで化合物の活性を予測。計算で候補をふるいにかける発想が定着し始める。</p></div>
+      <div class="tItem"><div class="tDate">2012</div>
+        <div class="tHead">深層学習ブレイク → 分子活性予測へ応用<span class="tTag">入口</span></div>
+        <p class="tBody">画像認識でのディープラーニング躍進（AlexNet）と同年のMerck主催コンペを機に、深層学習が創薬データにも波及。</p></div>
+      <div class="tItem"><div class="tDate">2014</div>
+        <div class="tHead">Insilico Medicine 設立、生成モデルで分子設計<span class="tTag">入口</span></div>
+        <p class="tBody">GANなど生成AIで「ゼロから分子を設計する」研究が本格化。のちのAI創薬ベンチャー隆盛の起点。</p></div>
+      <div class="tItem b"><div class="tDate">2020.01</div>
+        <div class="tHead">DSP-1181：AI設計薬が世界初のPhase I入り<span class="tTag lim">教訓</span></div>
+        <p class="tBody">Exscientia×大日本住友（当時）が強迫性障害薬を設計〜約12ヶ月で臨床入り（通常約4.5年）。ただし以後の有効性データは公表されず、勢いは続かなかった。</p></div>
+      <div class="tItem"><div class="tDate">2020.11</div>
+        <div class="tHead">AlphaFold2、CASP14で圧勝<span class="tTag">入口</span></div>
+        <p class="tBody">何年もかかったタンパク質の立体構造予測を一気に高速化。創薬史に残るブレイクスルー。</p></div>
+      <div class="tItem"><div class="tDate">2021</div>
+        <div class="tHead">Insilico、AIが標的TNIKを同定<span class="tTag">入口</span></div>
+        <p class="tBody">特発性肺線維症（IPF）の標的をAIが発見し、約18ヶ月で前臨床候補に到達。標的同定から分子設計までAIが担う。</p></div>
+      <div class="tItem b"><div class="tDate">2023</div>
+        <div class="tHead">ハイプの反動：主要候補が相次ぎ脱落<span class="tTag lim">限界</span></div>
+        <p class="tBody">Exscientiaのがん薬EXS-21546が開発中止、BenevolentAIの皮膚炎薬BEN-2293が臨床で失敗。「設計の速さ＝失敗の速さ」も突きつけられる。</p></div>
+      <div class="tItem"><div class="tDate">2024.05</div>
+        <div class="tHead">AlphaFold3 公開<span class="tTag">入口</span></div>
+        <p class="tBody">タンパク質だけでなく、リガンド（薬候補分子）との相互作用まで予測。標的同定とリード最適化を一段と加速。</p></div>
+      <div class="tItem b"><div class="tDate">2024</div>
+        <div class="tHead">業界再編：Recursion×Exscientia 合併<span class="tTag lim">教訓</span></div>
+        <p class="tBody">大型統合でも個々のパイプラインは救済されず。Isomorphic LabsはLilly・Novartisと大型提携し、勢力図が動く。</p></div>
+      <div class="tItem"><div class="tDate">2025.06.03</div>
+        <div class="tHead">レントセルチブ Phase IIa、Nature Medicine掲載<span class="tTag">節目</span></div>
+        <p class="tBody">生成AI創薬として世界初の臨床概念実証。中国22施設・71例、用量依存的にFVC（肺活量）改善。ただし肝毒性・下痢・被験者の偏りなど限界も明記。</p></div>
+      <div class="tItem"><div class="tDate">2025</div>
+        <div class="tHead">投資と臨床が拡大<span class="tTag">加速</span></div>
+        <p class="tBody">AI創薬投資は年約110億ドル。臨床開発中のAI由来プログラムは173件、うち15件がPhase IIIに到達。</p></div>
+      <div class="tItem"><div class="tDate">2026</div>
+        <div class="tHead">実装期へ：巨額提携が続く<span class="tTag">現在</span></div>
+        <p class="tBody">NVIDIA×Eli Lilly（5年最大10億ドル）、Insilico×武田（一時金90億円）・Insilico×Lilly（最大27億ドル）、FRONTEOがAI創薬拠点を開設。日本勢も追走。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 原理・手順 ============ -->
+<section id="how">
+  <div class="wrap">
+    <span class="eyebrow">HOW IT WORKS</span>
+    <h2>原理：AIは創薬の「地図」を描く</h2>
+    <p class="lead">AI創薬の中核は「作って試す前に、計算で予測する」こと。標的を見つけ、構造を予測し、分子を生成し、ふるいにかけ、改良ループを回す。下図がその流れ。</p>
+
+    <div class="panel">
+      <svg viewBox="0 0 900 360" role="img" aria-label="AI創薬の原理フロー図">
+        <defs>
+          <marker id="arw" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+            <path d="M0,0 L7,3 L0,6 Z" fill="#5FD6E2"/></marker>
+          <marker id="arwB" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+            <path d="M0,0 L7,3 L0,6 Z" fill="#F0A45E"/></marker>
+        </defs>
+        <style>
+          .bx{fill:#16243F;stroke:#0E9FB0;stroke-width:1.5;rx:10}
+          .bxB{fill:#1E2436;stroke:#D9782E;stroke-width:1.5}
+          .lb{fill:#EAF0F6;font-family:var(--jp);font-size:14px;font-weight:700}
+          .sm{fill:#9FB4CC;font-family:ui-monospace,monospace;font-size:10.5px}
+          .flow{stroke:#5FD6E2;stroke-width:2;fill:none}
+          .flowB{stroke:#F0A45E;stroke-width:2;fill:none}
+        </style>
+        <!-- AIゾーン (in silico) -->
+        <rect x="14" y="14" width="560" height="332" rx="14" fill="rgba(14,159,176,.06)" stroke="rgba(14,159,176,.3)" stroke-dasharray="5 5"/>
+        <text x="28" y="36" class="sm" fill="#5FD6E2">IN SILICO ／ AIが強い領域</text>
+
+        <rect class="bx" x="34" y="60" width="150" height="66" rx="10"/>
+        <text x="109" y="90" text-anchor="middle" class="lb">① 標的同定</text>
+        <text x="109" y="110" text-anchor="middle" class="sm">論文・オミクス解析</text>
+
+        <rect class="bx" x="212" y="60" width="150" height="66" rx="10"/>
+        <text x="287" y="90" text-anchor="middle" class="lb">② 構造予測</text>
+        <text x="287" y="110" text-anchor="middle" class="sm">AlphaFold</text>
+
+        <rect class="bx" x="390" y="60" width="150" height="66" rx="10"/>
+        <text x="465" y="90" text-anchor="middle" class="lb">③ 分子生成</text>
+        <text x="465" y="110" text-anchor="middle" class="sm">生成AIが新規設計</text>
+
+        <rect class="bx" x="212" y="180" width="150" height="66" rx="10"/>
+        <text x="287" y="210" text-anchor="middle" class="lb">④ スクリーニング</text>
+        <text x="287" y="230" text-anchor="middle" class="sm">数千万分子を計算</text>
+
+        <rect class="bx" x="390" y="180" width="150" height="66" rx="10"/>
+        <text x="465" y="204" text-anchor="middle" class="lb">⑤ 物性・毒性予測</text>
+        <text x="465" y="224" text-anchor="middle" class="sm">ADMET</text>
+
+        <!-- RSIループ -->
+        <rect x="112" y="286" width="350" height="52" rx="10" fill="rgba(14,159,176,.14)" stroke="#0E9FB0" stroke-dasharray="4 4"/>
+        <text x="287" y="309" text-anchor="middle" class="lb" fill="#7FE1EC">⑥ リード最適化（RSIループ：予測→合成→評価を反復）</text>
+        <text x="287" y="327" text-anchor="middle" class="sm">2–3周で候補を磨き込む</text>
+
+        <!-- flows AI -->
+        <path class="flow" d="M184,93 H210" marker-end="url(#arw)"/>
+        <path class="flow" d="M362,93 H388" marker-end="url(#arw)"/>
+        <path class="flow" d="M465,126 V178" marker-end="url(#arw)"/>
+        <path class="flow" d="M390,213 H364" marker-end="url(#arw)"/>
+        <path class="flow" d="M287,246 V284" marker-end="url(#arw)"/>
+
+        <!-- 人間ゾーン (wet / clinical) -->
+        <rect x="592" y="14" width="294" height="332" rx="14" fill="rgba(217,120,46,.06)" stroke="rgba(217,120,46,.3)" stroke-dasharray="5 5"/>
+        <text x="606" y="36" class="sm" fill="#F0A45E">WET / CLINICAL ／ 人間が必須</text>
+
+        <rect class="bxB" x="612" y="60" width="250" height="60" rx="10"/>
+        <text x="737" y="86" text-anchor="middle" class="lb">⑦ 前臨床（動物実験）</text>
+        <text x="737" y="106" text-anchor="middle" class="sm">ウェット検証・PK/毒性</text>
+
+        <rect class="bxB" x="612" y="150" width="250" height="60" rx="10"/>
+        <text x="737" y="176" text-anchor="middle" class="lb">⑧ 臨床試験 P1–P3</text>
+        <text x="737" y="196" text-anchor="middle" class="sm">ヒトで有効性・安全性</text>
+
+        <rect class="bxB" x="612" y="240" width="250" height="60" rx="10"/>
+        <text x="737" y="266" text-anchor="middle" class="lb">⑨ 製造・規制・承認</text>
+        <text x="737" y="286" text-anchor="middle" class="sm">GMP・CMC・PMDA/FDA</text>
+
+        <path class="flowB" d="M462,312 C540,312 560,90 610,90" marker-end="url(#arwB)"/>
+        <path class="flowB" d="M737,120 V148" marker-end="url(#arwB)"/>
+        <path class="flowB" d="M737,210 V238" marker-end="url(#arwB)"/>
+      </svg>
+    </div>
+    <p class="cap">図：①〜⑥がAIの主戦場（インシリコ）、⑦〜⑨は人間・実験・規制の領域。AIは候補を渡すが、薬にするのは後半の仕事。</p>
+
+    <div class="legend">
+      <span><i style="background:var(--ai)"></i>AIが強い工程（入口）</span>
+      <span><i style="background:var(--bio)"></i>人間が必須の工程（出口）</span>
+    </div>
+
+    <h3>手順：ステップ・バイ・ステップ</h3>
+    <div class="steps">
+      <div class="step"><div class="k"></div><div><div class="t">標的を見つける（標的同定）</div>
+        <p class="d">AIが大量の論文やゲノム・タンパク質データを読み、「この病気にはこのタンパク質が効きそう」という仮説を出す。</p></div></div>
+      <div class="step"><div class="k"></div><div><div class="t">形を予測する（構造予測）</div>
+        <p class="d">AlphaFoldなどが標的タンパク質の立体構造を予測。実際に結晶を作らなくても「鍵穴の形」が分かる。</p></div></div>
+      <div class="step"><div class="k"></div><div><div class="t">分子を設計する（分子生成）</div>
+        <p class="d">生成AIが、その鍵穴にはまりそうな新しい分子（鍵）をゼロから多数デザインする。</p></div></div>
+      <div class="step"><div class="k"></div><div><div class="t">計算でふるいにかける（スクリーニング）</div>
+        <p class="d">数千万通りの候補を、合成する前にコンピュータ上で評価し、有望なものだけ残す。</p></div></div>
+      <div class="step"><div class="k"></div><div><div class="t">効きと安全を予測する（ADMET）</div>
+        <p class="d">吸収・分布・代謝・排泄・毒性（＝体内での振る舞い）を予測し、危なそうな候補を早めに落とす。</p></div></div>
+      <div class="step"><div class="k"></div><div><div class="t">改良ループを回す（リード最適化）</div>
+        <p class="d">「予測→合成→評価」を2〜3周繰り返し、候補を磨き込む。ここまでが数ヶ月で回せるのがAIの威力。</p></div></div>
+      <div class="step h"><div class="k"></div><div><div class="t">動物で確かめる（前臨床）</div>
+        <p class="d">ここから実験の世界。細胞や動物で本当に効くか・安全かを確認。AIは補助にとどまる。</p></div></div>
+      <div class="step h"><div class="k"></div><div><div class="t">ヒトで試し、作り、承認を得る（臨床・製造・規制）</div>
+        <p class="d">Phase I–IIIの治験、GMP製造、当局審査。ここはAIでは短縮できず、年単位の「泥臭い」工程が残る。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 具体例3選 ============ -->
+<section id="ex">
+  <div class="wrap">
+    <span class="eyebrow">CASE STUDIES ×3</span>
+    <h2>具体例と、その限界</h2>
+    <p class="lead">「うまくいった」「速かった」「基盤になった」の3タイプ。どれも成果と限界が同居している。</p>
+    <div class="ex">
+      <div class="card">
+        <div class="badge">CASE 01 ／ 前進例</div>
+        <h4>レントセルチブ（Insilico）</h4>
+        <p>特発性肺線維症の薬。標的TNIKの同定から分子設計までAIが担当。Phase IIaで用量依存的に肺活量が改善。</p>
+        <p class="win">✓ 世界初の生成AI創薬・臨床POC</p>
+        <p class="risk">△ 肝毒性・下痢、被験者が中国人に偏る、少人数・短期間という限界</p>
+      </div>
+      <div class="card lim">
+        <div class="badge">CASE 02 ／ 教訓例</div>
+        <h4>DSP-1181（Exscientia）</h4>
+        <p>強迫性障害の薬。設計から約12ヶ月でPhase I入り（通常約4.5年）と「速さ」を実証。</p>
+        <p class="win">✓ 設計スピードの象徴に</p>
+        <p class="risk">△ その後の有効性データは公表されず、開発は停滞。速さは成功を保証しない</p>
+      </div>
+      <div class="card">
+        <div class="badge">CASE 03 ／ 基盤例</div>
+        <h4>AlphaFold（DeepMind）</h4>
+        <p>タンパク質構造予測を一変させた基盤ツール。AlphaFold3ではリガンド相互作用も予測。</p>
+        <p class="win">✓ 創薬の「地図」を提供、無数の研究を加速</p>
+        <p class="risk">△ 地図であって薬ではない。効く・安全・作れるは別問題</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 比較表 ============ -->
+<section id="tables">
+  <div class="wrap">
+    <span class="eyebrow">COMPARISON TABLES</span>
+    <h2>比較表でつかむ</h2>
+
+    <div class="tblwrap">
+      <table>
+        <caption>表A：工程別 ― AIが強い入口 vs 人間が必須の出口</caption>
+        <thead><tr><th>工程</th><th>AIの寄与</th><th>残る難所</th><th>主戦力</th></tr></thead>
+        <tbody>
+          <tr><td>標的同定</td><td>論文・データから新しい標的仮説を高速生成</td><td>仮説が生体で本当に効くかは未確定</td><td><span class="pill">AI</span></td></tr>
+          <tr><td>構造予測</td><td>AlphaFoldで立体構造を即予測</td><td>柔軟に動く標的・複合体はなお難しい</td><td><span class="pill">AI</span></td></tr>
+          <tr><td>分子設計</td><td>新規分子をゼロから多数生成</td><td>合成できる／安定するとは限らない</td><td><span class="pill">AI</span></td></tr>
+          <tr><td>スクリーニング</td><td>数千万分子を計算で選別</td><td>予測と実測のズレ（データ品質依存）</td><td><span class="pill">AI</span></td></tr>
+          <tr><td>ADMET予測</td><td>吸収・毒性を早期に推定</td><td>ヒトでの実際の毒性は試すまで不明</td><td><span class="pill">AI</span></td></tr>
+          <tr><td>前臨床</td><td>実験計画の補助</td><td>動物実験の結果は避けられない</td><td><span class="pill b">人間</span></td></tr>
+          <tr><td>臨床試験</td><td>患者層別化の支援など限定的</td><td>P1–P3は年単位・巨額・高リスク</td><td><span class="pill b">人間</span></td></tr>
+          <tr><td>製造・規制</td><td>ごく一部の文書化支援</td><td>GMP・CMC・当局審査は人間の領域</td><td><span class="pill b">人間</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tblwrap">
+      <table>
+        <caption>表B：代表的プレイヤー・候補の比較</caption>
+        <thead><tr><th>企業／ツール</th><th>代表例</th><th>段階（2026）</th><th>特徴</th><th>限界・教訓</th></tr></thead>
+        <tbody>
+          <tr><td>Insilico Medicine</td><td>レントセルチブ（IPF）</td><td>Phase IIa達成</td><td>標的同定〜設計を一気通貫</td><td>肝毒性・被験者の偏り</td></tr>
+          <tr><td>Exscientia（現Recursion）</td><td>DSP-1181／EXS-21546</td><td>停滞・中止</td><td>設計スピードの先駆</td><td>速さ≠成功、後半で脱落</td></tr>
+          <tr><td>BenevolentAI</td><td>BEN-2293（皮膚炎）</td><td>臨床失敗</td><td>文献ベースの標的探索</td><td>Phase後半で有効性示せず</td></tr>
+          <tr><td>DeepMind／Isomorphic</td><td>AlphaFold 2／3</td><td>基盤ツール</td><td>構造予測の革命</td><td>ツールであって薬ではない</td></tr>
+          <tr><td>Recursion</td><td>表現型スクリーニング基盤</td><td>複数臨床</td><td>大規模自動実験×AI</td><td>統合しても万能ではない</td></tr>
+          <tr><td>FRONTEO（日本）</td><td>KIBIT／DDAIF</td><td>標的探索・共同研究</td><td>論文解析で標的仮説生成</td><td>探索特化、後半は提携頼み</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tblwrap">
+      <table>
+        <caption>表C：期待 vs 限界（探索／検証／製造／規制のMECE軸）</caption>
+        <thead><tr><th>軸</th><th>期待されていること</th><th>現実の限界</th></tr></thead>
+        <tbody>
+          <tr><td><b>探索</b></td><td>候補発見が数年→数ヶ月に短縮</td><td class="no">候補の量産≠良い薬。入口が速いだけ</td></tr>
+          <tr><td><b>検証</b></td><td>臨床成功率が上がる</td><td class="no">Phase2通過は約40%で従来と同水準</td></tr>
+          <tr><td><b>製造</b></td><td>設計した分子をそのまま量産</td><td class="no">合成困難・品質不安定・スケールアップの壁</td></tr>
+          <tr><td><b>規制</b></td><td>AI設計薬がすぐ承認される</td><td class="no">完全AI設計薬の承認は2027–2028年見込み</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 要約 ============ -->
+<section id="summary">
+  <div class="wrap">
+    <span class="eyebrow">DETAILED SUMMARY</span>
+    <h2>要約（詳しめ）</h2>
+    <div class="sumgrid">
+      <div class="sumcol ai">
+        <h4>AIが確かに変えたこと（入口）</h4>
+        <ul>
+          <li>標的探索・化合物探索・タンパク質構造解析・文献解析・バイオマーカー探索で圧倒的に高速化。</li>
+          <li>AlphaFoldが構造解析を一変。AlphaFold3はリガンド相互作用まで予測。</li>
+          <li>生成AIが新規分子・抗体をゼロから設計、インシリコで数千万分子を選別。</li>
+          <li>設計〜臨床入りが年単位から月単位に。早期導入企業は生産性2〜3倍と報告。</li>
+          <li>2025年、レントセルチブが生成AI創薬として世界初の臨床概念実証に到達。</li>
+        </ul>
+      </div>
+      <div class="sumcol lim">
+        <h4>まだ解けていないこと（出口）</h4>
+        <ul>
+          <li>AIは「探索支援」。ヒトで効くか・安全か・長期毒性は試すまで分からない。</li>
+          <li>臨床成功率が劇的に改善した証拠はまだなく、Phase2通過は約40%と従来並み。</li>
+          <li>EXS-21546の中止、BEN-2293の失敗など「設計の速さ＝失敗の速さ」も露呈。</li>
+          <li>製造（CDMO・GMP・スケールアップ）、品質、規制対応（PMDA/FDA）は人間の領域。</li>
+          <li>データ品質・モデル検証・規制受容が次の課題。承認到達は2027–2028年見込み。</li>
+          <li>日本の勝ち筋は「AI×品質統治×実装力」＝AIが出した候補を薬として成立させる力。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 出典リンク ============ -->
+<section id="sources">
+  <div class="wrap">
+    <span class="eyebrow">SOURCES</span>
+    <h2>出典・参考リンク</h2>
+    <div class="tblwrap">
+      <table>
+        <caption>クリックで各ソースへ（新規タブ）</caption>
+        <thead><tr><th>タイトル／媒体</th><th>要点</th><th>リンク</th></tr></thead>
+        <tbody>
+          <tr><td>AI創薬新興、武田薬品と提携（日本経済新聞）</td><td>Insilicoが武田と提携、一時金90億円。Lillyとは最大27億ドル</td><td><a href="https://www.nikkei.com/article/DGXZQOUC01A290R00C26A7000000/" target="_blank" rel="noopener">nikkei.com ↗</a></td></tr>
+          <tr><td>AI創薬の期待と限界（日本薬業支援家協会／note）</td><td>AIは入口が得意、出口（製造・規制）は人間。日本の勝ち筋</td><td><a href="https://note.com/jpbsa/n/nd6ca0347c496" target="_blank" rel="noopener">note.com ↗</a></td></tr>
+          <tr><td>Insilico’s rentosertib clears a phase 2a hurdle（Drug Discovery Trends）</td><td>Phase2通過は約40%で従来並み、肝毒性・下痢の限界</td><td><a href="https://www.drugdiscoverytrends.com/insilicos-ai-designed-rentosertib-shows-promise-in-first-phase-2a-trial-results/" target="_blank" rel="noopener">drugdiscoverytrends ↗</a></td></tr>
+          <tr><td>AI創薬企業の実力検証（Pharma Insight Lab／note）</td><td>レントセルチブの時系列、Isomorphic・Recursionの現在地</td><td><a href="https://note.com/pharma_insight/n/n3ca11cb1a7dc" target="_blank" rel="noopener">note.com ↗</a></td></tr>
+          <tr><td>失敗・撤退から学ぶ（Pharma Insight Lab／note）</td><td>Exscientia・BenevolentAIの教訓、Nature Medicine掲載日</td><td><a href="https://note.com/pharma_insight/n/n7286d0419e9f" target="_blank" rel="noopener">note.com ↗</a></td></tr>
+          <tr><td>AI創薬の実力引き出せ（日本経済新聞）</td><td>米欧で標準化、画期的新薬・コスト減の報告はまだ</td><td><a href="https://www.nikkei.com/article/DGXZQOCD208YD0Q6A220C2000000/" target="_blank" rel="noopener">nikkei.com ↗</a></td></tr>
+          <tr><td>2026年のAI創薬（Troy技術情報）</td><td>AlphaFold3、生産性2〜3倍、規制受容という課題</td><td><a href="https://troy-technical.jp/2026%E5%B9%B4%E3%81%AEai%E5%89%B5%E8%96%AC%EF%BC%9A%E8%A3%BD%E8%96%AC%E6%A5%AD%E7%95%8C%E3%83%AA%E3%83%BC%E3%83%80%E3%83%BC%E3%81%8C%E4%BB%8A%E7%9F%A5%E3%82%8B%E3%81%B9%E3%81%8D%E3%81%93%E3%81%A8/" target="_blank" rel="noopener">troy-technical ↗</a></td></tr>
+          <tr><td>INS018_055 Phase IIa Results（IntuitionLabs）</td><td>DSP-1181の停滞、世界初の臨床有効性データという位置づけ</td><td><a href="https://intuitionlabs.ai/articles/ins018-055-phase-2a-results-ai-designed-drug" target="_blank" rel="noopener">intuitionlabs ↗</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHATBOT ============ -->
+<section class="bot" id="chat">
+  <div class="wrap">
+    <span class="eyebrow" style="color:#5FD6E2">ASK THE HUB</span>
+    <h2 style="color:#fff">チャットで質問する</h2>
+    <p class="lead" style="color:#B9C6D8">キーワードを入れると、このページの内容から答えます（オフライン・通信なしで動作）。下のボタンからも聞けます。</p>
+    <div class="botbox">
+      <div class="botlog" id="log" aria-live="polite">
+        <div class="msg a"><b>AI創薬ボット：</b>こんにちは。「AlphaFold」「限界」「時系列」「レントセルチブ」「成功率」「日本」「手順」などを聞いてください。</div>
+      </div>
+      <div class="chips" id="chips">
+        <span class="chip" data-q="AlphaFoldとは">AlphaFold</span>
+        <span class="chip" data-q="AI創薬の限界は">限界は？</span>
+        <span class="chip" data-q="成功率">成功率</span>
+        <span class="chip" data-q="レントセルチブ">レントセルチブ</span>
+        <span class="chip" data-q="日本の勝ち筋">日本</span>
+        <span class="chip" data-q="手順を教えて">手順</span>
+        <span class="chip" data-q="失敗事例">失敗例</span>
+      </div>
+      <div class="botin">
+        <input id="q" type="text" placeholder="例：AlphaFoldは何がすごい？" aria-label="質問を入力">
+        <button id="send">送信</button>
+      </div>
+      <p class="botnote">※ 埋め込み型キーワード応答。外部サーバーには一切接続しません。</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  AI創薬ナレッジハブ ／ 自己完結型・単一HTML ／ ブラウザで開けば即使用可能
+</footer>
+
+<script>
+(function(){
+  var KB = [
+    {k:["alphafold","アルファフォールド","構造","構造予測","タンパク"],
+     a:"<b>AlphaFold</b>は、タンパク質の立体構造を予測するAIです。2020年のCASP14で圧勝し、何年もかかった構造解析を一気に高速化しました。2024年のAlphaFold3では、薬候補分子（リガンド）との相互作用まで予測します。ただし『地図』であって薬そのものではなく、効く・安全・作れるは別問題です。"},
+    {k:["限界","出口","難所","できない","弱点","課題"],
+     a:"AIが得意なのは<b>創薬の入口</b>（標的探索・構造予測・分子設計）です。一方で『ヒトで効くか・安全か・長期毒性・製造できるか・品質維持・規制を通るか』という<b>出口</b>は、AIだけでは解けません。臨床の第2相通過率は約40%で従来薬と大差なく、製造(GMP)・規制(PMDA/FDA)は人間の領域です。"},
+    {k:["成功率","確率","40","通過","phase","第2相","臨床成功"],
+     a:"AI由来の化合物が<b>Phase2を通過する率は約40%</b>で、従来薬とほぼ同じです。つまり『AI創薬の成功＝医薬品開発の成功』ではありません。設計が速くても、後半で脱落する確率は依然高いのが現実です。"},
+    {k:["レントセルチブ","rentosertib","ins018","ism001","insilico","インシリコ","tnik","肺線維"],
+     a:"<b>レントセルチブ</b>（Insilico Medicine）は特発性肺線維症の薬で、標的TNIKの同定から分子設計までAIが担いました。2025年6月にNature MedicineでPhase IIa結果が公表され、用量依存的に肺活量(FVC)が改善。生成AI創薬として世界初の臨床概念実証です。ただし肝毒性・下痢、被験者が中国人に偏る・少人数という限界も報告されています。"},
+    {k:["日本","勝ち筋","品質","gmp","実装","製造"],
+     a:"日本はAIアルゴリズムやデータ基盤では米中に後れます。しかし<b>GMP・品質管理・製造技術・規制対応・臨床運営</b>に強みがあります。勝ち筋は『AI×品質統治×実装力』＝AIが出した候補を、実際に医薬品として成立させ承認・商業化まで持っていく力です。"},
+    {k:["手順","ステップ","流れ","方法","プロセス","やり方","原理"],
+     a:"AI創薬の流れは9ステップ：①標的同定→②構造予測(AlphaFold)→③分子生成→④スクリーニング→⑤ADMET予測→⑥リード最適化(RSIループ)まではAIが主役。⑦前臨床(動物)→⑧臨床P1–P3→⑨製造・規制・承認は人間が必須です。①〜⑥は数ヶ月で回せますが、⑦以降は年単位です。"},
+    {k:["失敗","撤退","exscientia","エクセンティア","benevolent","dsp","中止","教訓"],
+     a:"代表的な教訓：<b>ExscientiaのDSP-1181</b>は設計〜約12ヶ月でPhase I入りと速さを示しましたが、その後の有効性データは公表されず停滞。がん薬EXS-21546は中止、<b>BenevolentAIのBEN-2293</b>(皮膚炎)は臨床で失敗。『設計の速さ＝失敗の速さ』でもあり、大型合併(Recursion×Exscientia)も万能薬ではありませんでした。"},
+    {k:["時系列","歴史","いつ","年表","timeline","経緯"],
+     a:"ざっくり時系列：2012 深層学習が創薬へ→2014 Insilico設立→2020.01 DSP-1181が初のAI設計薬Phase I→2020.11 AlphaFold2→2021 AIが標的TNIK同定→2023 主要候補が相次ぎ脱落→2024.05 AlphaFold3・Recursion×Exscientia合併→2025.06 レントセルチブがNature Medicine掲載→2026 巨額提携(NVIDIA×Lilly、Insilico×武田)。"},
+    {k:["admet","毒性","物性","副作用"],
+     a:"<b>ADMET</b>は吸収(A)・分布(D)・代謝(M)・排泄(E)・毒性(Toxicity)の略で、薬が体内でどう振る舞うかの指標です。AIは合成前にこれを予測して危ない候補を早く落とせますが、<b>ヒトでの実際の毒性は臨床で試すまで確定しません</b>（レントセルチブも肝毒性が出ました）。"},
+    {k:["生成ai","分子設計","デザイン","新規分子"],
+     a:"<b>生成AI</b>は、標的の『鍵穴』にはまりそうな新しい分子を、ゼロから多数デザインできます。従来の合成では届かない分子空間まで探索できるのが強みです。ただし『合成できる・安定する・量産できる』は別問題で、美しい設計でも薬にならないことがあります。"},
+    {k:["投資","市場","規模","110","億ドル","提携"],
+     a:"2025年のAI創薬投資は世界で<b>約110億ドル</b>、臨床開発中のAI由来プログラムは173件(うち15件がPhase III)。2026年はNVIDIA×Eli Lilly(5年最大10億ドル)、Insilico×武田(一時金90億円)・Insilico×Lilly(最大27億ドル)など、実装期の巨額提携が続きます。"}
+  ];
+  var FALLBACK = "このページでは『AlphaFold／限界／成功率／レントセルチブ／日本／手順／失敗例／時系列／ADMET／生成AI／投資』などに答えられます。キーワードを含めて聞いてみてください。";
+
+  var log=document.getElementById('log'), q=document.getElementById('q'), send=document.getElementById('send');
+  function esc(s){return s.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+  function add(t,who){var d=document.createElement('div');d.className='msg '+who;
+    d.innerHTML=(who==='a'?'<b>AI創薬ボット：</b>':'')+t;log.appendChild(d);log.scrollTop=log.scrollHeight}
+  function answer(text){
+    var s=text.toLowerCase(), best=null, score=0;
+    KB.forEach(function(e){var c=0;e.k.forEach(function(w){if(s.indexOf(w.toLowerCase())>-1)c++});
+      if(c>score){score=c;best=e}});
+    return score>0?best.a:FALLBACK;
+  }
+  function ask(text){text=text.trim();if(!text)return;add(esc(text),'u');
+    setTimeout(function(){add(answer(text),'a')},220);q.value=''}
+  send.addEventListener('click',function(){ask(q.value)});
+  q.addEventListener('keydown',function(e){if(e.key==='Enter')ask(q.value)});
+  document.getElementById('chips').addEventListener('click',function(e){
+    if(e.target.classList.contains('chip'))ask(e.target.getAttribute('data-q'))});
+})();
+</script>
+</body>
+</html>
